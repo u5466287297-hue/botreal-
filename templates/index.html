@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trading Bot Exchange</title>
+  <style>
+    body { background: #0d0d0d; color: #fff; font-family: Arial, sans-serif; }
+    nav { display: flex; gap: 20px; padding: 15px; background: #111; border-bottom: 2px solid #0ff; }
+    nav a { color: #0ff; text-decoration: none; font-weight: bold; }
+    .tab { display: none; padding: 20px; }
+    .active { display: block; }
+    .signal { font-size: 2em; font-weight: bold; }
+    .buy { color: #0f0; text-shadow: 0 0 10px #0f0; }
+    .sell { color: #f00; text-shadow: 0 0 10px #f00; }
+    .none { color: #888; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="#" onclick="showTab('dashboard')">📊 Dashboard</a>
+    <a href="#" onclick="showTab('stats')">📈 Stats</a>
+    <a href="#" onclick="showTab('settings')">⚙️ Settings</a>
+  </nav>
+
+  <div id="dashboard" class="tab active">
+    <h1>Trading Bot Dashboard</h1>
+    <p>Current Signal: <span id="signal" class="signal none">NONE</span></p>
+  </div>
+
+  <div id="stats" class="tab">
+    <h1>Statistics</h1>
+    <p id="accuracy"></p>
+    <ul id="history"></ul>
+  </div>
+
+  <div id="settings" class="tab">
+    <h1>Settings</h1>
+    <select id="asset"></select>
+    <button onclick="loadSignal()">Load Signal</button>
+  </div>
+
+  <script>
+    function showTab(tabId) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+    }
+
+    async function loadSignal() {
+      const asset = document.getElementById('asset').value;
+      const res = await fetch(`/api/signal?asset=${asset}`);
+      const data = await res.json();
+
+      const signalEl = document.getElementById('signal');
+      signalEl.textContent = data.signal;
+      signalEl.className = `signal ${data.signal.toLowerCase()}`;
+
+      document.getElementById('accuracy').textContent = `Accuracy: ${data.stats.accuracy}`;
+      const historyEl = document.getElementById('history');
+      historyEl.innerHTML = data.history.map(h => `<li>${h}</li>`).join('');
+    }
+
+    // Populate assets on load
+    window.onload = () => {
+      const select = document.getElementById('asset');
+      const assets = {{ assets | safe }};
+      assets.forEach(a => {
+        const opt = document.createElement('option');
+        opt.value = a;
+        opt.textContent = a;
+        select.appendChild(opt);
+      });
+    }
+  </script>
+</body>
+</html>
